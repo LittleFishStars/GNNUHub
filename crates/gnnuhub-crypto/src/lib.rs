@@ -191,6 +191,9 @@ mod tests {
     ///
     /// 注意每个密文块的长度：模数为 1024 位，密文以 16 进制表示时
     /// 最大 256 字符，实际值前面的 0 会被省略，因此长度可能略短。
+    ///
+    /// 测试向量一律使用**虚构**明文；真实凭据只允许出现在运行时的
+    /// 环境变量里，绝不写入代码或测试。
     #[test]
     fn matches_python_reference_implementation() {
         let cases: &[(&str, &str)] = &[
@@ -210,6 +213,10 @@ mod tests {
                 "RefPass#2026",
                 "5c47ec5e586038b4793fb391755265f592154b7f05f182ccefab4b9f330b4d4ba4494062325d23a9794304c070a0cdf574616c4f193262b4947bd711a1f342a5a719c1d28e306d3843f55c9d99b7ce14a729e239b63be934e2ae45fc71f8ce7f1d7f09fb54f02f061093ef622f35015209ce93c50c298b2927210e7df8d4a18",
             ),
+            (
+                "Str0ng!Pass",
+                "4826032d565b4c455ffe6cac824cb370fc4969a505cf0baa43770a234ee1d8fa8517aaea27fa5c2cf46050c23cf9af638ae53353e111b4e34988e0ee784df73a149d06bd2eacb1e3eed6b4ae37f2747790d8e82520fa4c8576db993ade0f2a22a800038c2e28bda2a8388894553598ea82721880830cd8420c6a4c1858f763f7",
+            ),
         ];
 
         for (plaintext, expected) in cases {
@@ -218,7 +225,10 @@ mod tests {
                 actual, *expected,
                 "明文 {plaintext:?} 的密文与 Python 参考实现不一致"
             );
-            assert_eq!(actual.len(), 256, "密文长度应为 256 字符");
+            assert!(
+                !actual.is_empty() && actual.len() <= 256,
+                "密文应为 1~256 字符（模数 1024 位，前导 0 可省略）"
+            );
         }
     }
 
