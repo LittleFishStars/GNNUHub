@@ -72,3 +72,6 @@ secrets.toml
 /.scratch/
 # Widget Preview related
 .widget_preview/
+
+# 本地助手记忆目录（可能含个人调试信息）
+.workbuddy/
